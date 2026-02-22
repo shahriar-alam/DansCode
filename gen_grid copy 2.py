@@ -267,7 +267,7 @@ def gen_weave():
 	out.extend(gen_warp(head, start_x=15, start_y=20, start_z=1, hold_down_len=15, warp_len=50, num_warps=13, ext_amt=0.065))
 	out.extend(gen_weft(head, start_x=30, start_y=85, start_z=1, num_wefts=14, hold_down_len=8, weft_len=50, z_offset=2.0, ext_amt=0.065))
 	# Triangles: z_offset=3.5mm (higher peak to avoid touching weft lines)
-	out.extend(gen_warp_triangles(head, start_x=28, start_y=20, start_z=4.5, num_warps=15, num_wefts=14, z_offset=3.5, ext_amt=0.030))
+	out.extend(gen_warp_triangles(head, start_x=29, start_y=20, start_z=3.5, num_warps=15, num_wefts=14, z_offset=2.5, ext_amt=0.065))
 	
 	# End G-code (matching manufacturer format)
 	out.extend([
