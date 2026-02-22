@@ -131,6 +131,22 @@ def gen_weft(head, start_x, start_y, start_z, num_wefts=15, hold_down_len=5,
 	return out
 
 
+def gen_test_line(head, start_x, start_y, start_z, length=50, ext_amt=0.0774751, retract_amt=0.4):
+	# Simple test line to verify extrusion and dimensions before doing the more complex patterns
+	
+    head.extrude_per_mm = ext_amt
+
+    out = [
+        '; ====== Start test line ======',
+        head.extrude(-retract_amt),                                 # Retract
+        head.move(start_x, start_y, start_z, f=600, absolute=True), # Move to start position
+        head.extrude(retract_amt),                                  # Unretract
+    ]
+
+    out.append(head.moveE(x=length, f=100)) # Draw test line
+
+    return out
+
 def gen_warp_triangles(head, start_x, start_y, start_z, num_warps=12,
 											 num_wefts=15, warp_spacing=4, rise_dist=1.2, drop_dist=1.68,
 											 z_offset=2, ext_amt=0.0363434, retract_amt=0.4,
@@ -221,6 +237,8 @@ def gen_weave():
 		'',
 	])
 	
+    
+	out.extend(gen_test_line(head, start_x=5, start_y=5, start_z=1, length=80))
 	out.extend(gen_warp(head, start_x=10, start_y=28, start_z=1.1))
 	out.extend(gen_weft(head, start_x=23, start_y=85, start_z=1.4))
 	out.extend(gen_warp_triangles(head, start_x=21.5, start_y=28, start_z=3.1))
