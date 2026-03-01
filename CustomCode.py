@@ -89,7 +89,7 @@ def gen_warp(head, start_x, start_y, start_z,
 	return out
 
 def gen_weft(head, start_x, start_y, start_z, num_wefts=15, hold_down_len=5,
-						 weft_len=50, x_spacing=4, z_drop=0.3, z_offset=1.3,
+						 weft_len=50, x_spacing=4, z_drop=0, z_offset=1.3,
 						 ext_amt=0.0774751, retract_amt=0.4, start_offset_dist=12):
 
 	head.extrude_per_mm = ext_amt
@@ -240,7 +240,7 @@ def gen_weave():
     
 	out.extend(gen_test_line(head, start_x=5, start_y=5, start_z=1, length=80))
 	out.extend(gen_warp(head, start_x=10, start_y=28, start_z=1.1))
-	out.extend(gen_weft(head, start_x=23, start_y=85, start_z=1.4))
+	out.extend(gen_weft(head, start_x=23, start_y=85, start_z=0.95))
 	out.extend(gen_warp_triangles(head, start_x=21.5, start_y=28, start_z=3.1))
 	out.extend(gen_rectangle(head, start_x=90, start_y=80, start_z=1, width=70, height=60))
 	
