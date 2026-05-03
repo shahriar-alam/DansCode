@@ -48,7 +48,7 @@ class PrintHead:
 
 def gen_warp(head, start_x, start_y, start_z,
 						 hold_down_len=5, warp_len=70, num_warps=12, y_spacing=4,
-						 ext_amt=0.0774751, retract_amt=0.4, start_offset_dist=8):
+						 ext_amt=0.0774751, retract_amt=1, start_offset_dist=8):
 
 	head.extrude_per_mm = ext_amt
 
@@ -141,9 +141,9 @@ def gen_test_line(head, start_x, start_y, start_z, length=50, ext_amt=0.0774751,
         head.extrude(-retract_amt),                                 # Retract
         head.move(start_x, start_y, start_z, f=600, absolute=True), # Move to start position
         head.extrude(retract_amt),                                  # Unretract
+		head.moveE(x=length, f=600), 								# Draw test line
+		head.extrude(-retract_amt),                                 # Retract
     ]
-
-    out.append(head.moveE(x=length, f=100)) # Draw test line
 
     return out
 
@@ -208,6 +208,11 @@ def gen_rectangle(head, start_x, start_y, start_z, width, height, ext_amt=0.0774
         head.moveE(y=-height*d, f=500),          # Bottom side
         head.moveE(x=width*d, f=500),            # Right side
         head.moveE(y=height*d, f=500),           # Top side
+		head.moveE(x=-width, z=start_z+0.2, f=500),           	# Left side
+        head.moveE(y=-height*d, z=-start_z-0.2, f=500),          # Bottom side
+        head.moveE(x=width*d, z=start_z+0.2, f=500),            # Right side
+        head.moveE(y=height*d, z=-start_z-0.2, f=500),           # Top side
+		
     ])
 
     return out
@@ -221,42 +226,39 @@ def gen_weave():
 	
 	# Start G-code for EasyThreed X1 (matching manufacturer format)
 	out.extend([
-		'M109 S180     ; Heat and wait for temperature (PLA)',
-		'G21           ; Metric values',
-		'G90           ; Absolute positioning',
-		'M82           ; Set extruder to absolute mode',
-		'M107          ; Start with fan off',
-		'G28 X0 Y0     ; Home X/Y axes',
-		'G28 Z0        ; Home Z axis',
-		'G1 Z15.0 F6000 ; Move platform down 15mm',
-		'G92 E0        ; Zero the extruded length',
-		'G1 F200 E3    ; Extrude 3mm of feed stock',
-		'G92 E0        ; Zero the extruded length again',
-		'G1 F6000      ; Set feed rate',
-		'M117 Printing... ; Display message',
-		'',
+		'M104 S195',
+		'M109 S195',
+		'G21',
+		'G90',
+		'M82',
+		'M106 S0',
+		'G28 X0 Y0',
+		'G28 Z0',
+		'G92 Z0',
+		'G1 Z15.0 F900',
+		'G92 E0',
+		'G1 F200 E10; prime the nozzle',
+		'G92 E0',
+		'M117 Printing',
 	])
 	
     
-	out.extend(gen_test_line(head, start_x=5, start_y=5, start_z=0.95, length=80))
-	out.extend(gen_warp(head, start_x=10, start_y=28, start_z=0.95))
-	out.extend(gen_weft(head, start_x=23, start_y=85, start_z=0.95))
-	out.extend(gen_warp_triangles(head, start_x=21.5, start_y=28, start_z=3.1))
-	out.extend(gen_rectangle(head, start_x=90, start_y=80, start_z=0.95, width=70, height=60))
+	out.extend(gen_test_line(head, start_x=0, start_y=0, start_z=0, length=80))
+	out.extend(gen_test_line(head, start_x=0, start_y=5, start_z=0, length=80))
+	out.extend(gen_warp(head, start_x=10, start_y=28, start_z=0))
+	out.extend(gen_weft(head, start_x=23, start_y=85, start_z=0))
+	out.extend(gen_warp_triangles(head, start_x=21.5, start_y=28, start_z=2))
+	out.extend(gen_rectangle(head, start_x=90, start_y=80, start_z=0.2, width=70, height=60))
 	
 	# End G-code (matching manufacturer format)
 	out.extend([
-		'',
-		'M107          ; Fan off',
-		';End GCode',
-		'M104 S0       ; Extruder heater off',
-		'M140 S0       ; Heated bed off',
-		'G91           ; Relative positioning',
-		'G1 E-1 F300   ; Retract filament',
-		'G1 Z+0.5 E-5 X-20 Y-20 F6000 ; Move Z up and retract more',
-		'G28 X0 Y0     ; Move X/Y to home',
-		'M84           ; Steppers off',
-		'G90           ; Absolute positioning',
+		'M140 S0',
+		'M104 S0',
+		'G91',
+		'G1 E-1 F300',
+		'G28 X0 Y0',
+		'M84',
+		'G90',
 	])
 
 	return '\n'.join(out)
