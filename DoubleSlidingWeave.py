@@ -233,7 +233,7 @@ def gen_warp_triangles(head, start_x, start_y, start_z, num_warps=12,
 
 def gen_weft_triangles(head, start_x, start_y, start_z, num_warps=12,
 											 num_wefts=15, warp_spacing=4, rise_dist=1.2, drop_dist=1.68,
-											 z_offset=3, ext_amt=0.04, retract_amt=0.4,
+											 z_offset=2, ext_amt=0.04, retract_amt=0.4,
 											 inter_tri_dist=1.12):
 
 	head.extrude_per_mm = ext_amt
@@ -241,9 +241,7 @@ def gen_weft_triangles(head, start_x, start_y, start_z, num_warps=12,
 	out = [
 		'; ====== Start triangles ======',
 		head.move(start_x, start_y, z=4, f=2000, absolute=True), 	# Move up to avoid dragging across the surface
-		head.extrude(-retract_amt),                                 # Retract
 		head.move(start_x, start_y, start_z, f=600, absolute=True), # Move to start position
-		head.extrude(retract_amt),                                  # Unretract
 	]
 
 	# Calculate triangle dimensions to fill the grid spacing with no gaps
@@ -251,26 +249,23 @@ def gen_weft_triangles(head, start_x, start_y, start_z, num_warps=12,
 	half_spacing = warp_spacing / 2.0  # Distance to center of cell
 
 	for y in range(num_wefts):
+		out.extend([
+			head.move(z=-z_offset, f=100),                 # Drop to start
+			head.extrude(retract_amt),                     # Unretract
+		])
 		for x in range(num_warps):
 			out.extend([
 				f'; Warp Triangle {x}, {y} ------',
-				head.extrude(-retract_amt),                    # Retract
-				head.move(z=-z_offset, f=100),                 # Drop to start
-				head.extrude(retract_amt),                     # Unretract
 				head.moveE(x=half_spacing, z=z_offset, f=100),   # Rise to center (half of cell)
 				head.moveE(x=half_spacing, z=-z_offset, f=200),  # Drop to next edge (other half)
-				head.extrude(-retract_amt),                    # Retract
-				head.move(z=z_offset, f=200),                 # Rise for move
 			])
-			out.append(head.extrude(retract_amt)) # Unretract
-
 		#Jump to start of next warp
 		out.extend([
 			head.extrude(-retract_amt),                    # Retract
+			head.move(z=start_z, f=200),
 			head.move(x=start_x, y=start_y+warp_spacing*(y+1), z=start_z, f=2000, absolute=True),
 			head.extrude(retract_amt),                     # Unretract
 		])
-
 
 	return out
 
@@ -293,12 +288,15 @@ def gen_rectangle(head, start_x, start_y, start_z, width, height, ext_amt=0.0774
         head.moveE(y=-height*d, f=500),          # Bottom side
         head.moveE(x=width*d, f=500),            # Right side
         head.moveE(y=height*d, f=500),           # Top side
-		head.move(z=0.4, f=2000),                 # Move up for next line
+		head.extrude(-retract_amt),                                 # Retract
+		head.move(z=0.2, f=2000),                 # Move up for next line
+		head.extrude(retract_amt),                                  # Unretract
 		head.moveE(y=-height*d, f=500),          # Bottom side
 		head.moveE(x=-width, f=500),           	# Left side
 		head.moveE(y=height*d, f=500),           # Top side
 		head.moveE(x=width*d, f=500),            # Right side
-		head.moveE(x=+5, f=500),           # Move back to start of line        
+		head.moveE(x=+5, f=500),           # Move back to start of line
+		head.extrude(-retract_amt),                                 # Retract        
 		
     ])
 
@@ -333,9 +331,9 @@ def gen_weave():
 	out.extend(gen_weft(head, start_x=23, start_y=85, start_z=0))
 	# out.extend(gen_dot_sliding_warp(head, start_x=23, start_y=26, start_z=3))
 	out.extend(gen_warp_triangles(head, start_x=21.5, start_y=28, start_z=2.5))
-	out.extend(gen_weft(head, start_x=25, start_y=85, start_z=0, num_wefts=14, z_offset=2))
+	out.extend(gen_weft(head, start_x=25, start_y=85, start_z=0, num_wefts=14, z_offset=3))
 	out.extend(gen_weft_triangles(head, start_x=23, start_y=30, start_z=2.8, num_warps=14, num_wefts=11))
-	out.extend(gen_rectangle(head, start_x=90, start_y=80, start_z=1, width=70, height=60))
+	out.extend(gen_rectangle(head, start_x=90, start_y=80, start_z=0, width=70, height=60))
 	
 	
 	# End G-code (matching manufacturer format)
